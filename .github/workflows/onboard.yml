@@ -1,0 +1,31 @@
+name: GitHub Org Onboarding
+on: [push]
+
+jobs:
+  onboard:
+    runs-on: ubuntu-latest
+    steps:
+      # FIX 1: Tell the checkout action to use your Admin Token
+      - uses: actions/checkout@v4
+        with:
+          token: 
+
+      - name: Onboard User
+        env:
+          # FIX 2: Ensure the secret name matches exactly what you create in Org Settings
+          GH_TOKEN: 
+          USER: beta
+        run: |
+          # Invite user to Org
+          gh api --method PUT /orgs/pakaashok/memberships/$USER -f role='member'
+          
+          # Initialize CODEOWNERS
+          mkdir -p .github
+          echo "* @$USER" > .github/CODEOWNERS
+          
+          # Commit and Push
+          git config --global user.name "Backstage-Bot"
+          git config --global user.email "bot@backstage.io"
+          git add .github/CODEOWNERS
+          git commit -m "onboard: assigned ownership to $USER"
+          git push
